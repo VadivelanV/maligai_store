@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maligai Store Management</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="script.js">
+</head>
+<body>
+
+<header>
+    <h2>🛒 Maligai Store Management</h2>
+    <p>Inventory | Billing | Purchase | Cash Management</p>
+</header>
+
+<nav>
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('products')">Products</button>
+    <button onclick="showPage('purchase')">Purchase Stock</button>
+    <button onclick="showPage('sales')">Sales & Billing</button>
+    <button onclick="showPage('cash')">Cash Management</button>
+    <button onclick="showPage('reports')">Reports</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page">
+    <h2>Store Dashboard</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Products</h3>
+            <h2 id="totalProducts">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Available Stock</h3>
+            <h2 id="totalStock">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Today's Sales</h3>
+            <h2 id="todaySales">₹0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Cash Balance</h3>
+            <h2 id="cashBalance">₹0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Low Stock Items</h3>
+            <h2 id="lowStock">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Stock Value</h3>
+            <h2 id="stockValue">₹0</h2>
+        </div>
+    </div>
+
+    <h3>Low Stock Alerts</h3>
+    <div id="alerts"></div>
+</section>
+
+<!-- PRODUCT MANAGEMENT -->
+<section id="products" class="page hidden">
+    <h2>Product Management</h2>
+
+    <form id="productForm">
+        <input id="pname" placeholder="Product Name" required>
+
+        <select id="category" required>
+            <option value="">Select Category</option>
+            <option>Grocery</option>
+            <option>Oil</option>
+            <option>Dairy</option>
+            <option>Snacks</option>
+            <option>Household</option>
+            <option>Personal Care</option>
+        </select>
+
+        <input id="cost" type="number" min="0.01" step="0.01"
+        placeholder="Purchase Price" required>
+
+        <input id="price" type="number" min="0.01" step="0.01"
+        placeholder="Selling Price" required>
+
+        <input id="stock" type="number" min="0" step="1"
+        placeholder="Opening Stock" required>
+
+        <input id="minimum" type="number" min="0" step="1"
+        placeholder="Minimum Stock Alert" value="5" required>
+
+        <button type="submit" id="productSubmit">Add Product</button>
+        <button type="button" onclick="resetProductForm()">Clear</button>
+    </form>
+
+    <input id="searchProduct" placeholder="Search product..." oninput="renderProducts()">
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Cost</th>
+                    <th>Selling Price</th>
+                    <th>Stock</th>
+                    <th>Value</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- PURCHASE MANAGEMENT -->
+<section id="purchase" class="page hidden">
+    <h2>Purchase / New Stock Entry</h2>
+
+    <form id="purchaseForm">
+        <select id="purchaseProduct" required>
+            <option value="">Select Product</option>
+        </select>
+
+        <input id="supplier" placeholder="Supplier Name" required>
+
+        <input id="purchaseQty" type="number" min="1"
+        step="1" placeholder="Quantity" required>
+
+        <input id="purchasePrice" type="number" min="0.01"
+        step="0.01" placeholder="Cost Per Unit" required>
+
+        <select id="purchasePayment">
+            <option value="cash">Cash</option>
+            <option value="credit">Credit / Pending</option>
+        </select>
+
+        <button type="submit">Add Purchase</button>
+    </form>
+
+    <h3>Purchase History</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Supplier</th>
+                    <th>Quantity</th>
+                    <th>Unit Cost</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                </tr>
+            </thead>
+            <tbody id="purchaseTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- SALES MANAGEMENT -->
+<section id="sales" class="page hidden">
+    <h2>Sales & Billing</h2>
+
+    <form id="salesForm">
+        <input id="customer" placeholder="Customer Name" required>
+
+        <select id="saleProduct" required>
+            <option value="">Select Product</option>
+        </select>
+
+        <input id="saleQty" type="number" min="1"
+        step="1" placeholder="Quantity" required>
+
+        <select id="salePayment">
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="credit">Credit / Pending</option>
+        </select>
+
+        <button type="submit">Complete Sale</button>
+    </form>
+
+    <h3>Sales History</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bill ID</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Bill</th>
+                </tr>
+            </thead>
+            <tbody id="salesTable"></tbody>
+        </table>
+    </div>
+
+    <div id="bill"></div>
+</section>
+
+<!-- CASH MANAGEMENT -->
+<section id="cash" class="page hidden">
+    <h2>Cash Management</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Current Cash Balance</h3>
+            <h2 id="cashDisplay">₹0</h2>
+        </div>
+    </div>
+
+    <form id="cashForm">
+        <select id="cashType">
+            <option value="in">Cash In</option>
+            <option value="out">Cash Out</option>
+        </select>
+
+        <input id="cashAmount" type="number" min="0.01"
+        step="0.01" placeholder="Amount" required>
+
+        <input id="cashReason" placeholder="Reason" required>
+
+        <button type="submit">Save Transaction</button>
+    </form>
+
+    <h3>Cash Transactions</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Reason</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody id="cashTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="page hidden">
+    <h2>Store Reports</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Sales</h3>
+            <h2 id="reportSales">₹0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Purchases</h3>
+            <h2 id="reportPurchase">₹0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Estimated Gross Profit</h3>
+            <h2 id="reportProfit">₹0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Credit Sales Pending</h3>
+            <h2 id="reportCredit">₹0</h2>
+        </div>
+    </div>
+
+    <button onclick="exportData()">Download Backup</button>
+    <button onclick="window.print()">Print Report</button>
+</section>
+
+</main>
+
+<footer>
+    <p>Maligai Store Management System | Learning Project</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
